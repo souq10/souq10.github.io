@@ -289,7 +289,7 @@ function siteView(){
   return `<div class="box"><h3>📢 شريط إعلان أعلى الموقع</h3><label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="ao"${ST.annOn?" checked":""}> ظاهر في الموقع</label><input id="at" placeholder="مثلاً: خصم 10% على أول طلب" value="${esc(ST.ann)}" maxlength="140"></div>
   <div class="box"><h3>🖼️ بانرات الصفحة الرئيسية</h3>${[0,1,2].map(i=>`<label>بانر ${i+1} - العنوان</label><input id="bt${i}" value="${esc(g(i).t)}" maxlength="60"><label>بانر ${i+1} - السطر التاني</label><input id="bs${i}" value="${esc(g(i).s)}" maxlength="90">`).join("")}<p class="mu">سيبهم فاضيين لو عايز الشكل الافتراضي.</p></div>
   <div class="box"><h3>📞 تواصل الإدارة</h3><label>رقم واتساب الدعم (بيظهر في أسفل الموقع)</label><input id="sw" inputmode="tel" value="${esc(ST.wa)}"></div>
-  <button class="w am" data-a="svs" style="padding:13px">حفظ إعدادات الموقع</button>`;
+  `;
 }
 function alertsView(c){const al=alerts(c);return `<div class="box"><h3>⚠️ تنبيهات ومشاكل</h3>${al.length?al.map(x=>`<div class="al${x[0]?" hi":""}">${x[1]}</div>`).join(""):'<p class="mu">✅ مفيش مشاكل حالياً.</p>'}</div>`}
 function moreView(c){
@@ -465,6 +465,23 @@ M.addEventListener("input",e=>{
 M.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lp")document.querySelector('[data-a="li"]').click()});
 document.getElementById("out").onclick=()=>{A=null;save();S=[];P=[];O=[];CA=[];draw()};
 document.getElementById("rf").onclick=load;
+
+/* ===== إعدادات البانرات والأقسام ===== */
+const BASE=[{"id": "auto", "n": "سيارات", "e": "🚗"}, {"id": "moto", "n": "موتوسيكلات", "e": "🏍️"}, {"id": "furn", "n": "أثاث وأدوات منزلية", "e": "🛋️"}, {"id": "appl", "n": "أجهزة كهربائية", "e": "🔌"}, {"id": "build", "n": "مواد بناء ومعدات", "e": "🧱"}, {"id": "phones", "n": "موبايلات", "e": "📱"}, {"id": "tech", "n": "كمبيوتر وتكنولوجيا", "e": "💻"}, {"id": "super", "n": "سوبر ماركت", "e": "🛒"}, {"id": "rest", "n": "مطاعم وكافيهات", "e": "🍔"}, {"id": "fashion", "n": "ملابس وأحذية", "e": "👕"}, {"id": "beauty", "n": "جمال وإكسسوارات", "e": "💄"}, {"id": "health", "n": "صحة وصيدليات", "e": "💊"}, {"id": "kids", "n": "أطفال وتعليم", "e": "🧸"}, {"id": "services", "n": "خدمات", "e": "🛠️"}];const BI={};const sv0=siteView;
+siteView=function(){const B=ST.banners||[],H=ST.hide||[],R=ST.ren||{};
+const num=(id,l,v,p)=>`<label>${l}</label><input id="${id}" type="number" value="${esc(v)}" placeholder="${p}">`;
+return sv0()+`<div class="box"><h3>📐 مقاسات البانرات</h3>${[0,1,2].map(i=>{const b=B[i]||{};return `<h3>بانر ${i+1}</h3><label>صورة</label><input type="file" accept="image/*" data-bi="${i}">${b.img?`<label><input type="checkbox" id="bd${i}"> امسح الصورة الحالية</label>`:""}${num("bh"+i,"الارتفاع",b.h,"مثلاً 150")}${num("br"+i,"استدارة الحواف",b.r,"مثلاً 12")}<label>العرض</label><select id="bw${i}">${[["","تلقائي"],["100","الشاشة كلها"],["48","نص"]].map(o=>`<option value="${o[0]}"${String(b.w||"")==o[0]?" selected":""}>${o[1]}</option>`).join("")}</select><label><input type="checkbox" id="bo${i}"${b.off?" checked":""}> إخفاء البانر</label>`}).join("")}
+<label>عدد المنتجات في الصف (موبايل)</label><select id="cols">${["2","1","3"].map(n=>`<option${String(ST.cols||2)==n?" selected":""}>${n}</option>`).join("")}</select></div>
+<div class="box"><h3>🗂️ الأقسام</h3><p class="mu">شيل العلامة عشان تخفي القسم.</p>${BASE.concat(ST.cats||[]).map(c=>{const r=R[c.id]||{};return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input type="checkbox" data-cv="${esc(c.id)}"${H.includes(c.id)?"":" checked"} style="width:auto"><input data-ce="${esc(c.id)}" value="${esc(r.e||c.e)}" style="width:52px"><input data-cn="${esc(c.id)}" value="${esc(r.n||c.n)}"></div>`}).join("")}<label>قسم جديد (اكتب اسمه)</label><input id="nc"><label>أيقونته</label><input id="ne" value="🛍️"></div>
+<button class="w am" data-a="svx" style="padding:13px">حفظ إعدادات الموقع</button>`};
+M.addEventListener("change",e=>{const i=e.target.dataset.bi,f=e.target.files&&e.target.files[0];if(i==null||!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);BI[i]=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
+M.addEventListener("click",e=>{if(!e.target.closest('[data-a="svx"]'))return;
+const on=id=>{const x=document.getElementById(id);return !!(x&&x.checked)};
+const banners=[0,1,2].map(i=>({t:V("bt"+i),s:V("bs"+i),h:V("bh"+i),r:V("br"+i),w:V("bw"+i),off:on("bo"+i),img:on("bd"+i)?"":(BI[i]||((ST.banners||[])[i]||{}).img||"")}));
+const hide=[],ren={};M.querySelectorAll("[data-cv]").forEach(x=>{if(!x.checked)hide.push(x.dataset.cv)});M.querySelectorAll("[data-cn]").forEach(x=>{const id=x.dataset.cn;ren[id]={n:x.value.trim(),e:M.querySelector(`[data-ce="${id}"]`).value.trim()}});
+const cats=(ST.cats||[]).slice();if(V("nc"))cats.push({id:"x"+Date.now().toString(36),n:V("nc"),e:V("ne")||"🛍️"});
+const val={...ST,ann:V("at"),annOn:on("ao"),wa:V("sw").replace(/\D/g,""),banners,hide,ren,cats,cols:V("cols")};
+api("site_settings","POST",{key:"main",value:val,updated_at:new Date().toISOString()},false,"resolution=merge-duplicates,return=representation").then(()=>{ST=val;say("تم الحفظ ✅")}).catch(fail)});
 if(A)load();else draw();
 </script>
 </body>
