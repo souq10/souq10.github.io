@@ -84,7 +84,7 @@ button.cc.on,button.ch.on{background:var(--g);color:#fff;border-color:var(--g)}
 .add{width:86px;height:86px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mu);font-size:.8rem;cursor:pointer;position:relative;text-align:center}
 .add input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .up{position:relative;border:2px dashed var(--line);border-radius:14px;min-height:96px;display:flex;align-items:center;justify-content:center;color:var(--mu);overflow:hidden;margin-bottom:10px;background:var(--bg);text-align:center}
-.up img{width:100%;max-height:170px;object-fit:cover}
+.up img{display:block;width:100%;height:auto}
 .up input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.sw button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}.sw button.on{box-shadow:0 0 0 3px var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -258,6 +258,7 @@ main .mh{margin:10px 0}
 #mapx{height:220px!important}
 .savebar{position:sticky;bottom:76px;z-index:25;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .top .brand img{height:46px;width:auto;display:block;background:#fff;border-radius:12px;padding:2px 6px}
+.mc2.has{min-height:0;background:none;align-self:center}.mc2 img.cvf{position:static;display:block;width:100%;height:auto;border:0;border-radius:14px}
 .hero.ost{display:grid;grid-template-columns:repeat(3,1fr);font-size:.78rem}.ost strong{display:block;font-size:1.5rem}
 .ord{border-radius:20px}.ord .hd>b{font-size:1.3rem}
 .ord.min>:not(.hd):not(.more){display:none!important}.ord .more{width:100%;margin-top:8px;background:#EAF4EE;color:#05502F}
@@ -446,7 +447,7 @@ function authScreenLogin(){
 }
 function headCard(){
   const cv=su(SH.cover_url),lg=su(SH.logo_url),ap=SH.status=="approved",st=SH.status;
-  return `<div class="mh"><div class="mt"><h1>${esc(SH.name)}</h1><small>⭐ ${rate()} (${RV.length})</small><span class="chip ${ap?"ok":st=="pending"?"wt":"no"}">${ap?"ظاهر في الموقع":st=="pending"?"تحت المراجعة":"مرفوض"}</span>${ap?`<a href="index.html#shop-${esc(SH.id)}" target="_blank" rel="noopener">شوف صفحتك ‹</a>`:""}</div><div class="mc2"${cv?` style="background-image:url('${esc(cv)}')"`:""}>${lg?`<img src="${esc(lg)}" alt="">`:""}</div></div>`;
+  return `<div class="mh"><div class="mt"><h1>${esc(SH.name)}</h1><small>⭐ ${rate()} (${RV.length})</small><span class="chip ${ap?"ok":st=="pending"?"wt":"no"}">${ap?"ظاهر في الموقع":st=="pending"?"تحت المراجعة":"مرفوض"}</span>${ap?`<a href="index.html#shop-${esc(SH.id)}" target="_blank" rel="noopener">شوف صفحتك ‹</a>`:""}</div><div class="mc2${cv?" has":""}">${cv?`<img class="cvf" src="${esc(cv)}" alt="">`:""}${lg?`<img src="${esc(lg)}" alt="">`:""}</div></div>`;
 }
 function checklist(){
   const items=[[!!su(SH.logo_url),"ضيف شعار لنشاطك","shop"],[!!su(SH.cover_url),"ضيف صورة غلاف للنشاط","shop"],[!!SH.description,"اكتب وصف للنشاط","shop"],[!!SH.delivery_info,"اكتب بيانات التوصيل","shop"],[!!SH.working_hours,"حدد مواعيد العمل","shop"],[PR.length>=1,"ضيف أول منتج","products"],[PR.length>=5,"ضيف 5 منتجات على الأقل","products"]];
