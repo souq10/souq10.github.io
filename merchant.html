@@ -243,6 +243,20 @@ button.ch.sm2,.auth button.ch.sm2{font-size:.9rem;padding:.35rem .7rem;min-heigh
 .bn{background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.05)}
 .bn button{color:#52605A}.bn button.on{color:#06603A}.bn button.on::before{background:#06603A}
 .bn button span{display:flex;justify-content:center;height:26px;align-items:center}
+.mh{display:flex;gap:10px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:8px;margin:10px 14px}
+main .mh{margin:10px 0}
+.mt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px}
+.mt h1{margin:0;font-size:1rem;line-height:1.35}.mt small{color:var(--mu)}.mt a{font-size:.8rem}
+.mc2{flex:2;min-height:112px;border-radius:14px;background:#06603A center/cover;position:relative}
+.mc2 img{position:absolute;bottom:6px;right:6px;width:40px;height:40px;border-radius:10px;border:2px solid #fff;object-fit:cover}
+.box.acc{padding:0 14px;margin-bottom:8px}
+.box.acc>h3{margin:0;min-height:54px;cursor:pointer;font-size:.98rem;justify-content:flex-start}
+.box.acc>h3::after{content:"⌄";margin-inline-start:auto;font-size:1.3rem;color:var(--g)}
+.box.acc.open{padding-bottom:14px}.box.acc.open>h3::after{content:"⌃"}
+.box.acc:not(.open)>:not(h3){display:none!important}
+.box.acc>h3 small{display:block;font-weight:500;font-size:.75rem;color:var(--mu);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapx{height:220px!important}
+.savebar{position:sticky;bottom:76px;z-index:25;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -406,8 +420,7 @@ function authScreenLogin(){
 }
 function headCard(){
   const cv=su(SH.cover_url),lg=su(SH.logo_url),ap=SH.status=="approved",st=SH.status;
-  return `<div class="shead"><div class="cover"${cv?` style="background-image:url('${esc(cv)}')"`:""}></div><div class="hrow">${lg?`<img class="logo" src="${esc(lg)}" alt="">`:`<div class="logo">🏪</div>`}<div style="flex:1;min-width:0;padding-top:40px"><h1>${esc(SH.name)}</h1><p class="mu">${esc(SH.tagline||SH.category||"")}${RV.length?" · ⭐ "+(RV.reduce((a,r)=>a+r.rating,0)/RV.length).toFixed(1)+" ("+RV.length+")":""}</p></div></div>
-  <div style="padding:0 16px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${ap?"ok":st=="pending"?"wt":"no"}">${ap?"✅ ظاهر في الموقع":st=="pending"?"⏳ تحت المراجعة":"❌ مرفوض"}</span>${ap?`<a href="index.html#shop-${esc(SH.id)}" target="_blank" rel="noopener">👁 شوف صفحة نشاطك</a>`:""}</div></div>`;
+  return `<div class="mh"><div class="mt"><h1>${esc(SH.name)}</h1><small>⭐ ${rate()} (${RV.length})</small><span class="chip ${ap?"ok":st=="pending"?"wt":"no"}">${ap?"ظاهر في الموقع":st=="pending"?"تحت المراجعة":"مرفوض"}</span>${ap?`<a href="index.html#shop-${esc(SH.id)}" target="_blank" rel="noopener">شوف صفحتك ‹</a>`:""}</div><div class="mc2"${cv?` style="background-image:url('${esc(cv)}')"`:""}>${lg?`<img src="${esc(lg)}" alt="">`:""}</div></div>`;
 }
 function checklist(){
   const items=[[!!su(SH.logo_url),"ضيف شعار لنشاطك","shop"],[!!su(SH.cover_url),"ضيف صورة غلاف للنشاط","shop"],[!!SH.description,"اكتب وصف للنشاط","shop"],[!!SH.delivery_info,"اكتب بيانات التوصيل","shop"],[!!SH.working_hours,"حدد مواعيد العمل","shop"],[PR.length>=1,"ضيف أول منتج","products"],[PR.length>=5,"ضيف 5 منتجات على الأقل","products"]];
@@ -859,7 +872,7 @@ function moreTab(){const it=[["shop","⚙️","إعدادات النشاط","ب�
   return `<h2 style="margin:.6rem 0 0">المزيد</h2><div class="mlist">${it.map(x=>`<button type="button" class="mrow" data-a="t" data-t="${x[0]}"><span class="mi">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="mc">‹</span></button>`).join("")}<button type="button" class="mrow" data-a="sup"><span class="mi">🎧</span><span><b>الدعم الفني</b><small>كلّم فريق سوق العاشر</small></span><span class="mc">‹</span></button><button type="button" class="mrow" data-a="out"><span class="mi">🚪</span><span><b>تسجيل الخروج</b><small>الخروج من لوحة التاجر</small></span><span class="mc">‹</span></button></div><p class="mu" style="text-align:center;font-size:.65rem;opacity:.6">نسخة N</p>`}
 function rate(){return RV.length?(RV.reduce((a,r)=>a+r.rating,0)/RV.length).toFixed(1):"—"}
 function shopCard(){const lg=su(SH.logo_url);return `<div class="sc2"><div class="sl">${lg?`<img src="${esc(lg)}" alt="">`:"🏪"}</div><div class="si"><h2>${esc(SH.name)}</h2><div class="mu">⭐ ${rate()} (${RV.length})</div><div class="chs"><span class="chip ok">● ظاهر في السوق</span>${SH.address?`<span class="chip">${esc(String(SH.address).slice(0,26))}</span>`:""}</div></div></div>`}
-function prodHead(){const cv=su(SH.cover_url),lg=su(SH.logo_url);return `<div class="ph"><div class="pcov"${cv?` style="background-image:url('${esc(cv)}')"`:""}></div><div class="plg">${lg?`<img src="${esc(lg)}" alt="">`:"🏪"}</div><div class="pnm"><h2>${esc(SH.name)}</h2><div class="mu">⭐ ${rate()} (${RV.length})</div><div class="chs" style="justify-content:center"><span class="chip ok">● ظاهر في السوق</span>${SH.address?`<span class="chip">${esc(String(SH.address).slice(0,26))}</span>`:""}</div></div></div>`}
+function prodHead(){return headCard()}
 function salesStats(){const ok=OR.filter(o=>o.status=="delivered"||o.status=="done"),D=864e5,now=Date.now(),sm=a=>a.reduce((s,o)=>s+(Number(o.total)||0),0),w=(a,b)=>sm(ok.filter(o=>{const t=now-new Date(o.created_at).getTime();return t>=a*D&&t<b*D})),cur=w(0,7),prev=w(7,14);return{tot:sm(ok),n:ok.length,g:prev?Math.round((cur-prev)/prev*100):(cur?100:0)}}
 function ordSeries(n){const o=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=d.toDateString();o.push({l:n<=7?d.toLocaleDateString("ar-EG",{weekday:"short"}):String(d.getDate()),n:OR.filter(x=>dkey(x.created_at)==k).length,s:OR.filter(x=>dkey(x.created_at)==k&&(x.status=="delivered"||x.status=="done")).reduce((a,x)=>a+(Number(x.total)||0),0)})}return o}
 function chart(S){const W=320,H=120,n=S.length,mx=Math.max(1,...S.map(x=>x.n)),P=S.map((x,i)=>[8+(i/(n-1||1))*(W-16),H-18-(x.n/mx)*(H-34)]),ln=P.map(q2=>q2[0].toFixed(1)+","+q2[1].toFixed(1)).join(" ");
@@ -896,6 +909,29 @@ function productsTab(){const fe=PR.filter(p=>p.featured).length,out=PR.filter(p=
 app.addEventListener("change",e=>{const t=e.target;if(t.id==="pcat"){pOnCat(t);return}const f=document.getElementById("pform");if(f&&PSPEC&&t.closest&&t.closest("#pform")&&(t.matches("[data-sq]")||t.id==="ppm"))SQUI.sync(f,PSPEC)});
 app.addEventListener("input",e=>{const t=e.target,f=document.getElementById("pform");if(f&&PSPEC&&t.matches&&t.matches("[data-sq]")&&f.contains(t))SQUI.sync(f,PSPEC)});
 if(A)load();else draw();
+</script>
+<script>
+/* أقسام الإعدادات قابلة للفتح والقفل */
+(function(){
+const root=document.getElementById("app"),open=new Set();
+const key=h=>(h.firstChild.textContent||"").trim();
+function setup(){
+  if(typeof TAB=="undefined"||TAB!="shop")return;
+  root.querySelectorAll(".box:not(.acc)").forEach(b=>{
+    const h=b.querySelector(":scope>h3");if(!h||b.parentElement.closest(".box"))return;
+    const k=key(h),on=open.has(k);
+    if(b.querySelector("#mapx")){const w=document.createElement("span"),t=document.createElement("small");w.textContent=k;t.textContent=SH.address||(SH.lat!=null?"الموقع محفوظ، دوس للتعديل":"دوس لتحديد موقعك");w.appendChild(t);h.textContent="";h.appendChild(w)}
+    b.dataset.k=k;b.classList.add("acc");b.classList.toggle("open",on);
+    h.tabIndex=0;h.setAttribute("role","button");h.setAttribute("aria-expanded",on);
+  });
+  const sv=root.querySelector('button.am[data-a="sv"]');if(sv)sv.classList.add("savebar");
+}
+function set(b,on){b.classList.toggle("open",on);on?open.add(b.dataset.k):open.delete(b.dataset.k);b.querySelector(":scope>h3").setAttribute("aria-expanded",on);if(on)setTimeout(()=>window.dispatchEvent(new Event("resize")),60)}
+root.addEventListener("click",e=>{const h=e.target.closest(".box.acc>h3");if(h&&!e.target.closest("button,a"))set(h.parentElement,!h.parentElement.classList.contains("open"))});
+root.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.matches(".box.acc>h3")){e.preventDefault();e.target.click()}});
+new MutationObserver(setup).observe(root,{childList:true,subtree:true});
+setup();
+})();
 </script>
 </body>
 </html>
