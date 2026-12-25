@@ -346,9 +346,9 @@ function go(){Q=document.getElementById("hq").value.trim();if(location.hash==="#
 function circ(){return '<div class="circ">'+vis().map(function(c){return '<a href="#cat-'+c.id+'"><span style="background:'+K[c.id]+'">'+c.e+'</span>'+c.n+'</a>'}).join("")+'</div>'}
 function sqCfg(){try{var R=ST.ren||{};(ST.cats||[]).forEach(function(x){if(!C.some(function(c){return c.id==x.id}))C.push({id:x.id,n:x.n,e:x.e,s:[]});K[x.id]="#72AE72"});C.forEach(function(c){var r=R[c.id];if(r){c.n=r.n||c.n;c.e=r.e||c.e}});var w=+ST.cols;if(w){var st=document.createElement("style");st.textContent="@media(max-width:639px){.grid{grid-template-columns:repeat("+w+",minmax(0,1fr))}}";document.head.appendChild(st)}}catch(e){}}
 function vis(){var H=ST.hide||[];return C.filter(function(c){return H.indexOf(c.id)<0})}
-function bans(){var B=(ST.banners||[]).filter(function(b){return b&&(b.t||b.img)&&!b.off});if(!B.length)return '<div class="b b1"><h2>كل محلات العاشر في مكان واحد</h2><p>اطلب من جارك التاجر وخلّص في نفس اليوم</p></div><div class="b b2"><h2>سجّل نشاطك ببلاش</h2><p>وخلّي أهل العاشر يوصلولك</p></div><div class="b b3"><h2>من العاشر لأهل العاشر</h2><p>اشتري من محلات مدينتك</p></div>';return B.map(function(b,i){var y="";if(+b.h)y+="min-height:"+(+b.h)+"px;";if(b.r!=null&&b.r!=="")y+="border-radius:"+(+b.r)+"px;";if(+b.w)y+="flex:0 0 "+(+b.w)+"%;";if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.img||""))y+="background:url("+b.img+") center/cover;";return '<div class="b b'+(i%3+1)+'" style="'+y+'">'+(b.t?'<h2>'+esc(b.t)+'</h2>':'')+(b.s?'<p>'+esc(b.s)+'</p>':'')+'</div>'}).join('')}
+function bans(){var B=(ST.banners||[]).filter(function(b){return b&&(b.t||b.img)&&!b.off});if(!B.length)return '<div class="b b1"><h2>كل محلات العاشر في مكان واحد</h2><p>اطلب من جارك التاجر وخلّص في نفس اليوم</p></div><div class="b b2"><h2>سجّل نشاطك ببلاش</h2><p>وخلّي أهل العاشر يوصلولك</p></div><div class="b b3"><h2>من العاشر لأهل العاشر</h2><p>اشتري من محلات مدينتك</p></div>';return B.map(function(b,i){var y="";if(+b.h)y+="min-height:"+(+b.h)+"px;";if(b.r!=null&&b.r!=="")y+="border-radius:"+(+b.r)+"px;";if(+b.w)y+="flex:0 0 "+(+b.w)+"%;";if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.img||""))y+="background:url("+b.img+") center/contain no-repeat;";return '<div class="b b'+(i%3+1)+'" style="'+y+'">'+(b.t?'<h2>'+esc(b.t)+'</h2>':'')+(b.s?'<p>'+esc(b.s)+'</p>':'')+'</div>'}).join('')}
 function cgi(c){return '<a href="#cat-'+c.id+'"><span style="background:'+K[c.id]+'33">'+c.e+'</span>'+c.n+'</a>'}
-function fitS(i){var r=i.naturalWidth/i.naturalHeight,b=i.parentNode;if(!r)return;b.style.aspectRatio=Math.max(1.4,Math.min(2.8,r));b.parentNode.classList.add("fit")}
+function fitS(){}
 function scw(s,f){var im=(s.bt!="store"&&s.l)?s.l:(s.cv||s.l||""),r=RT[s.id],rt=r&&r.n?(r.t/r.n).toFixed(1):"",dk=(typeof s.dk=="number"&&s.dk<1e8)?s.dk.toFixed(1)+" كم":"";return '<a class="shw" href="#shop-'+esc(s.id)+'"><div class="shi"><span class="ci">'+ct(s.c).e+'</span><b>'+esc(s.n)+'</b><small>'+esc(s.tg||s.sc||ct(s.c).n)+'</small><div class="mt2"><small>📍 '+esc(dk||fixAddr(s.a))+'</small>'+(rt?'<span class="rate">★ '+rt+'</span>':'')+'</div></div><div class="shm" style="background:'+K[s.c]+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy" onload="fitS(this)">':ct(s.c).e)+'<span class="go">زيارة المحل</span></div></a>'}
 function hwrap(L){return '<div class="hwr"><div class="hw">'+L+'</div><button class="ar r" aria-label="السابق" onclick="hwGo(this,-1)">›</button><button class="ar l" aria-label="التالي" onclick="hwGo(this,1)">‹</button><div class="dots"></div></div>'}
 function hwGo(b,d){var el=b.parentNode.querySelector(".hw"),w=el.children[0].getBoundingClientRect().width+12;el.scrollBy({left:-d*w,behavior:"smooth"})}
@@ -700,6 +700,22 @@ function locSearch(){var q=document.getElementById("lps").value.trim(),r=documen
 function locPick(la,ln){var r=document.getElementById("lpr");if(r)r.style.display="none";if(LPM&&isFinite(la)&&isFinite(ln)){LPU=true;LPM.setView([la,ln],17)}}
 function locConfirm(){if(!LPM){locClose();return}if(!LPU){toast("حرّك الخريطة أو استخدم موقعك الحالي الأول.");return}var c=LPM.getCenter(),a=document.getElementById("lpa"),t=a&&a.textContent.indexOf("جاري")<0?a.textContent:"";var nl={lat:Math.round(c.lat*1e6)/1e6,lng:Math.round(c.lng*1e6)/1e6,addr:t==="الموقع المحدد على الخريطة"?"":t};if(LOCMODE){var fn=LOCMODE;LOCMODE=null;locClose();fn(nl);return}LOC=nl;ls("loc",LOC);locClose();lcRender();toast("تم حفظ الموقع ✅");if(location.hash=="#map")mapFit()}
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("OneSignalSDKWorker.js").catch(function(){})});
+</script>
+<style>
+/* الصور تظهر كاملة من غير قص */
+#app img:not([src^="img/"]){object-fit:contain!important}
+/* كروت المحلات بمقاس موحد زي كروت الخدمات */
+.shl .shw{height:150px}
+.shl .shw .shm{flex:0 0 50%}
+.shw .shm:has(img),.svc>a,.ph:has(img){background:var(--soft)!important}
+</style>
+<style>
+.bf{position:relative;overflow:hidden;isolation:isolate}
+.bf::before{content:"";position:absolute;inset:-24px;background:var(--bi) center/cover;filter:blur(18px) brightness(.92);z-index:-1}
+</style>
+<script>
+/* أي صورة تترفع تتظبط لوحدها: كاملة، والفراغ حواليها من نفس الصورة */
+document.addEventListener("load",function(e){var i=e.target;if(!i||i.tagName!=="IMG"||!i.closest("#app"))return;var b=i.parentNode;if(!b.matches(".shm,.ph,.svc>a,.adh,#gm,.pn a>div"))return;b.style.setProperty("--bi",'url("'+i.src.replace(/"/g,"%22")+'")');b.classList.add("bf")},true);
 </script>
 </body>
 </html>
