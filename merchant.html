@@ -993,5 +993,32 @@ new MutationObserver(setup).observe(root,{childList:true,subtree:true});
 setup();
 })();
 </script>
+<script>
+(function(){
+var H=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})},L=[];
+var btn=document.createElement("button");btn.textContent="الموردين والشركات";btn.hidden=true;
+btn.style.cssText="position:fixed;left:12px;bottom:84px;z-index:50;background:#F5C518;color:#17382A;border:0;border-radius:99px;padding:10px 16px;font:inherit;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.25)";
+var box=document.createElement("div");box.hidden=true;box.style.cssText="position:fixed;inset:0;z-index:60;background:#F6F8F6;color:#17382A;overflow:auto;padding:16px";
+document.body.appendChild(btn);document.body.appendChild(box);
+setInterval(function(){btn.hidden=!(typeof A!=="undefined"&&A)},1000);
+var card="background:#fff;border-radius:14px;padding:14px;margin-top:12px",inp="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit;margin-top:4px",b="border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;background:#1B5E30;color:#fff;margin:8px 0 0 8px";
+function el(t,f){var e=document.createElement("button");e.textContent=t;e.style.cssText=b;e.onclick=f;return e}
+function head(t,back){box.innerHTML="<h2>"+t+"</h2>";box.appendChild(el("رجوع",back))}
+function list(){box.hidden=false;head("مورديني وشركاتي",function(){box.hidden=true});
+api("businesses?select=*&order=created_at.desc&user_id=eq."+uid()).then(function(r){L=r;
+box.insertAdjacentHTML("beforeend",'<p><a href="index.html#suppliers-new">+ سجّل كمورد</a> · <a href="index.html#factories-new">+ سجّل شركة</a></p>'+(r.length?"":"<p>مفيش نشاط مسجل بالحساب ده.</p>"));
+r.forEach(function(x){var d=document.createElement("div");d.style.cssText=card;d.innerHTML="<b>"+H(x.name)+"</b><div>"+({pending:"قيد المراجعة",approved:"نشط",rejected:"مرفوض"})[x.status]+"</div>";
+d.appendChild(el("تعديل",function(){edit(x)}));d.appendChild(el("حذف",function(){if(confirm("تحذف النشاط؟"))api("businesses?id=eq."+x.id,"DELETE").then(list).catch(fail)}));box.appendChild(d)})}).catch(fail)}
+function fail(){alert("حصلت مشكلة، جرّب تاني.")}
+function edit(x){head("تعديل "+H(x.name),list);var F={name:"الاسم",phone:"الموبايل",address:"العنوان",about:"نبذة",min_order:"الحد الأدنى للطلب",delivery:"التوصيل",products:"المنتجات (سطر لكل منتج: الاسم - التفاصيل)"},I={};
+Object.keys(F).forEach(function(k){var w=document.createElement("label");w.style.cssText="display:block;margin-top:10px";w.textContent=F[k];var i=document.createElement(k==="about"||k==="products"?"textarea":"input");i.style.cssText=inp;i.value=x[k]||"";I[k]=i;w.appendChild(i);box.appendChild(w)});
+box.insertAdjacentHTML("beforeend",'<p>صور جديدة (اختياري، بتستبدل القديمة كلها: الغلاف الأول ثم صورة لكل منتج)</p><input type="file" id="bzf" accept="image/*" multiple>');
+var save=el("حفظ (هيرجع للمراجعة)",function(){var o={};for(var k in I)o[k]=I[k].value.trim();if(o.name.length<3||!/^01[0-9]{9}$/.test(o.phone)){alert("راجع الاسم ورقم الموبايل");return}
+var fs=[].slice.call(document.getElementById("bzf").files);if(fs.length>8){alert("أقصى عدد 8 صور");return}save.disabled=true;
+Promise.all(fs.map(up)).then(function(u){if(u.length)o.images=u;return api("businesses?id=eq."+x.id,"PATCH",o)}).then(function(r){if(!r||!r.length)throw 0;alert("اتحفظ وراح للمراجعة");list()}).catch(function(){save.disabled=false;fail()})});box.appendChild(save)}
+function up(f,n){return createImageBitmap(f).then(function(i){var k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return new Promise(function(ok){c.toBlob(ok,"image/jpeg",.82)})}).then(function(bl){var p=uid()+"/bz"+Date.now()+"-"+n+".jpg";return fetch(U+"/storage/v1/object/ad-images/"+p,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+A.t,"Content-Type":"image/jpeg"},body:bl}).then(function(r){if(!r.ok)throw 0;return U+"/storage/v1/object/public/ad-images/"+p})})}
+btn.onclick=list;
+})();
+</script>
 </body>
 </html>
