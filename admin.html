@@ -66,6 +66,18 @@ label{font-weight:700;font-size:.88rem;display:block}
 .cv{height:100px;border-radius:12px;background:linear-gradient(135deg,#1F6B47,#17382A) center/cover;margin-bottom:10px}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17231B;color:#fff;border-radius:99px;padding:9px 18px;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 .top{background:#fff;color:#17382A;border-bottom:1px solid #E6E9E7}.top button{background:#EAF4EE;color:#17382A}
+/* design v2 */
+:root{--bg:#F4F6F5;--card:#fff;--line:#E2E7E4;--soft:#EEF3F0;--g:#125A3A;--lk:#125A3A;--sh:0 1px 4px rgba(16,40,28,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#101713;--card:#19231D;--line:#2B3A30;--soft:#223028;--lk:#7FD3A6}}
+.top{background:#0F4D32;color:#fff;border:0;position:sticky;top:0;z-index:20;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.top img{background:#fff;border-radius:10px;padding:2px}.top button{background:rgba(255,255,255,.14);color:#fff}
+.box,.k{border:1px solid var(--line)}.k b{font-weight:800}
+.seg button{border-radius:999px;border:1px solid var(--line)}
+.bn{background:#0F4D32;border:0;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.bn button,.bn button.on{color:#B9D3C6;font-size:.7rem}.bn button.on{color:#F5C518}.bn button.on::before{background:#F5C518}
+.bn svg{width:23px;height:23px}.bg{background:#F5C518;color:#1D2A22}
+.set{padding:0;overflow:hidden}.set button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:start;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px}
+.set small{display:block;color:var(--mu);font-weight:400}.set em{font-style:normal;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -293,9 +305,13 @@ function siteView(){
 }
 function alertsView(c){const al=alerts(c);return `<div class="box"><h3>⚠️ تنبيهات ومشاكل</h3>${al.length?al.map(x=>`<div class="al${x[0]?" hi":""}">${x[1]}</div>`).join(""):'<p class="mu">✅ مفيش مشاكل حالياً.</p>'}</div>`}
 function moreView(c){
-  const al=alerts(c).length;
-  return `<div class="tl">${[["products","📦","المنتجات"],["rev","⭐","التقييمات والرسائل"],["carts","🛒","السلات والزوار"],["fin","💵","المالية والعمولة"],["zones","🚚","مناطق التوصيل"],["acc","💰","الحسابات والعمولة"],["cmp","🆘","الشكاوى"],["notif","🔔","الإشعارات"+(unr()?" ("+unr()+")":"")],["site","🎨","إعدادات الموقع"],["alerts","⚠️","التنبيهات"+(al?" ("+al+")":"")]].map(t=>`<button data-a="t" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}<button data-a="xall"><span>⬇️</span>تصدير كل البيانات</button><a href="index.html" style="display:contents"><button><span>🌐</span>افتح الموقع</button></a></div>
-  <p class="mu" style="text-align:center;margin-top:16px">مسجّل دخول كمدير</p>`;
+  const al=alerts(c).length,u=unr();
+  const row=(v,t,d,a)=>`<button data-a="${a||"t"}" data-v="${v}"><span>${t}<small>${d}</small></span><em>${a=="soon"?"قريباً":"←"}</em></button>`;
+  const sec=(h,r)=>`<h3 style="color:var(--lk);margin:14px 4px 8px">${h}</h3><div class="box set">${r}</div>`;
+  return sec("إدارة المنصة",row("shops","التجار والأنشطة","المحلات وحالتها")+row("products","المنتجات","الأسعار والمخزون")+row("cmp","الشكاوى","بلاغات المستخدمين")+row("rev","التقييمات والرسائل","آراء العملاء"))
+  +sec("المتابعة والمالية",row("vis","الزوار","حركة الموقع")+row("carts","السلات","اللي ضافوه العملاء")+row("fin","المالية","العمولة")+row("acc","حسابات التجار","المستحقات")+row("zones","مناطق التوصيل","الرسوم"))
+  +sec("إعدادات الموقع والنظام",row("site","الموقع والبانر","البانر والأقسام والتواصل")+row("notif","الإشعارات"+(u?` (${u})`:""),"إشعارات التليفون")+row("alerts","التنبيهات"+(al?` (${al})`:""),"مشاكل محتاجة متابعة")+row("","سجل التدقيق والأمان","العمليات والنسخ الاحتياطي","soon")+row("","تصدير البيانات","ملف Excel","xall"))
+  +`<button class="g w" data-a="lg" style="width:100%;color:#C0392B">تسجيل الخروج</button>`;
 }
 
 /* ===== visitors analytics ===== */
@@ -396,17 +412,18 @@ function notifView(){
   const rows=NT.map(n=>`<button class="w" data-a="nopen" data-id="${esc(n.id)}" style="display:block;text-align:right;margin-bottom:8px;background:${n.read_at?"var(--card)":"var(--soft)"};color:var(--ink);border:1px solid var(--line);font-weight:${n.read_at?600:800}"><div>${n.read_at?"":"🔵 "}${esc(n.title)}</div><div class="mu" style="font-weight:600;font-size:.9rem">${esc(n.body||"")}</div><div class="mu" style="font-weight:600;font-size:.8rem">${nAgo(n.created_at)}</div></button>`).join("");
   return (unr()?'<button class="g sm" data-a="nall" style="margin-bottom:10px">✔️ علّم الكل مقروء</button>':"")+rows}
 setInterval(()=>{if(!A||document.hidden)return;api("notifications?select=*&target=eq.admin&order=created_at.desc&limit=100").then(r=>{const old=unr();NT=r;if(unr()!=old&&["dash","more","notif"].includes(TAB)&&!DET)draw();else if(unr()!=old){const e=document.querySelector('#bn [data-v="more"] .bg');}}).catch(()=>{})},45000);
-const TITLES={dash:"نظرة عامة",vis:"الزوار وحركة الموقع",rev:"التقييمات والرسائل",appr:"الموافقات",shops:"التجار",orders:"الطلبات",products:"المنتجات",carts:"السلات والزوار",fin:"المالية",site:"إعدادات الموقع",alerts:"التنبيهات",more:"المزيد",zones:"مناطق التوصيل",acc:"الحسابات والعمولة",cmp:"الشكاوى",notif:"الإشعارات"};
+const TITLES={dash:"نظرة عامة",vis:"الزوار وحركة الموقع",rev:"التقييمات والرسائل",appr:"الموافقات",shops:"التجار",orders:"الطلبات",products:"المنتجات",carts:"السلات والزوار",fin:"المالية",site:"إعدادات الموقع",alerts:"التنبيهات",more:"الإعدادات",zones:"مناطق التوصيل",acc:"الحسابات والعمولة",cmp:"الشكاوى",notif:"الإشعارات"};
 function draw(){
   document.getElementById("out").hidden=!A;document.getElementById("rf").hidden=!A;
   const h=MSG?`<div class="msg${BAD?" bad":""}">${esc(MSG)}</div>`:"";MSG="";
   if(!A){bn.hidden=true;M.innerHTML=h+`<div class="box login"><h3>🛡️ دخول المدير</h3><label>الإيميل</label><input id="le" type="email" autocomplete="username"><label>الباسورد</label><input id="lp" type="password" autocomplete="current-password"><button class="w" data-a="li">دخول</button></div>`;return}
   const c=calc(),pe=S.filter(s=>s.status=="pending").length,nw=O.filter(o=>o.status=="new").length;
-  const main=["dash","vis","appr","shops","orders","more"],cur=main.includes(TAB)?TAB:"more";
-  bn.hidden=false;bn.innerHTML=[["dash","📊","نظرة",0],["vis","👥","الزوار",0],["appr","✅","الموافقات",pe],["shops","🏪","التجار",0],["orders","🧾","الطلبات",nw],["more","☰","المزيد",unr()]].map(t=>`<button class="${cur==t[0]?"on":""}" data-a="t" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${t[3]?`<i class="bg">${t[3]}</i>`:""}</button>`).join("");
+  const main=["dash","appr","orders","more"],cur=main.includes(TAB)?TAB:"more";
+  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  bn.hidden=false;bn.innerHTML=[["dash","M3 11l9-8 9 8v10H3z","الرئيسية",0],["appr","M5 4h14v17H5zM9 13l2 2 4-4","المراجعات",pe],["orders","M5 8h14l-1 13H6zM9 8a3 3 0 016 0","الطلبات",nw],["ads","M4 10v4h3l9 5V5l-9 5z","الإعلانات",0],["more","M4 7h16M4 12h16M4 17h16","الإعدادات",unr()]].map(t=>`<button class="${cur==t[0]?"on":""}" data-a="${t[0]=="ads"?"soon":"t"}" data-v="${t[0]}">${ic(t[1])}${t[2]}${t[3]?`<i class="bg">${t[3]}</i>`:""}</button>`).join("");
   let body;
   if(TAB=="shops"&&DET)body=detView(c);else body={dash,vis:visView,rev:revView,appr:apprView,shops:shopsView,orders:ordView,products:prodView,carts:cartsView,fin:finView,site:siteView,alerts:alertsView,more:moreView,zones:zonesView,acc:accView,cmp:cmpView,notif:notifView}[TAB](c);
-  const back=!main.includes(TAB)&&TAB!="more"?`<button class="g sm" data-a="t" data-v="more" style="margin-bottom:10px">→ المزيد</button>`:"";
+  const back=!main.includes(TAB)&&TAB!="more"?`<button class="g sm" data-a="t" data-v="more" style="margin-bottom:10px">→ الإعدادات</button>`:"";
   M.innerHTML=h+((TAB=="dash"||TAB=="notif")?pushBox():"")+back+`<h2 style="margin:4px 2px 10px;font-size:1.15rem">${TITLES[TAB]||""}</h2>`+body;
 }
 
@@ -414,7 +431,9 @@ function draw(){
 const upd=(id,patch,ok)=>api("shops?id=eq."+q(id),"PATCH",patch).then(()=>{S.forEach(s=>{if(s.id==id)Object.assign(s,patch)});if(ok){MSG=ok;BAD=false}draw();window.scrollTo(0,0)}).catch(fail);
 function handle(b){
   const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
-  if(a=="t"){TAB=v;DET=null;draw();window.scrollTo(0,0)}
+  if(a=="soon")toast("قريباً إن شاء الله");
+  else if(a=="lg")document.getElementById("out").click();
+  else if(a=="t"){TAB=v;DET=null;draw();window.scrollTo(0,0)}
   else if(a=="per"){PER=+v;draw()}
   else if(a=="fs"){FS=v;draw()}
   else if(a=="os"){OS=v;draw()}
