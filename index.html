@@ -702,20 +702,19 @@ function locConfirm(){if(!LPM){locClose();return}if(!LPU){toast("حرّك الخ
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("OneSignalSDKWorker.js").catch(function(){})});
 </script>
 <style>
-/* الصور تظهر كاملة من غير قص */
-#app img:not([src^="img/"]){object-fit:contain!important}
-/* كروت المحلات بمقاس موحد زي كروت الخدمات */
-.shl .shw{height:150px}
-.shl .shw .shm{flex:0 0 50%}
-.shw .shm:has(img),.svc>a,.ph:has(img){background:var(--soft)!important}
+/* المكان بياخد مقاس الصورة: كاملة، من غير قص ولا فراغ */
+#app .ph img,#app .shm img,#app .svc>a img,#app .adh img,#app .pn a img,#app .bzr img,#app .svg img,#app #gm img{position:static!important;display:block;width:100%;height:auto!important;min-height:0!important}
+#app .ph:has(img),#app #gm:has(img){aspect-ratio:auto!important;height:auto!important;align-self:stretch}
+#app .card .ph:has(img){flex:none}
+#app .bzr img{width:96px;align-self:flex-start}
+#app .svg img{width:130px;align-self:flex-start}
+/* المحلات والخدمات والموردين والشركات: الصورة فوق بعرض الكارت والبيانات تحتها */
+#app .shw{flex-direction:column-reverse;height:auto}
+#app .shw .shm{flex:none;width:100%;min-height:110px}
+#app .shw .shi{flex:none;padding:10px}
+#app .shw .ci{display:none}
+#app .svc{display:flex;flex-direction:column}
+#app .svc>a:has(img){order:-1;width:100%;min-height:0}
 </style>
-<style>
-.bf{position:relative;overflow:hidden;isolation:isolate}
-.bf::before{content:"";position:absolute;inset:-24px;background:var(--bi) center/cover;filter:blur(18px) brightness(.92);z-index:-1}
-</style>
-<script>
-/* أي صورة تترفع تتظبط لوحدها: كاملة، والفراغ حواليها من نفس الصورة */
-document.addEventListener("load",function(e){var i=e.target;if(!i||i.tagName!=="IMG"||!i.closest("#app"))return;var b=i.parentNode;if(!b.matches(".shm,.ph,.svc>a,.adh,#gm,.pn a>div"))return;b.style.setProperty("--bi",'url("'+i.src.replace(/"/g,"%22")+'")');b.classList.add("bf")},true);
-</script>
 </body>
 </html>
