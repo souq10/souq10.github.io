@@ -323,8 +323,12 @@ function siteView(){
   `;
 }
 function alertsView(c){const al=alerts(c);return `<div class="box"><h3>⚠️ تنبيهات ومشاكل</h3>${al.length?al.map(x=>`<div class="al${x[0]?" hi":""}">${x[1]}</div>`).join(""):'<p class="mu">✅ مفيش مشاكل حالياً.</p>'}</div>`}
-let ADS=null;
-function adsView(){if(!ADS){api("ads?select=*&order=created_at.desc").then(x=>{ADS=x;draw()}).catch(fail);return '<p class="empty">جاري التحميل...</p>'}
+let ADS=null,SVS=null;
+function svAdm(){if(!SVS){api("services?select=*&order=created_at.desc").then(x=>{SVS=x;draw()}).catch(()=>{SVS=[];draw()});return ""}
+  const b=(s,v,t)=>`<button class="g" data-a="sv" data-id="${esc(s.id)}" data-v="${v}">${t}</button>`;
+  return `<h3>الخدمات</h3>`+(SVS.map(s=>`<div class="box">${s.images.map(u=>`<img src="${esc(u)}" alt="" style="height:70px;margin-inline-end:4px">`).join("")}<b style="display:block">${esc(s.name)} · ${esc(s.title)}</b><div class="mu">${{pending:"قيد المراجعة",approved:"نشط",rejected:"مرفوض"}[s.status]} · ${esc(s.phone)}${s.verified?" · معتمد ✓":""}</div><p>${esc(s.about||"")}</p><div class="acts">${s.status!="approved"?b(s,"approved","قبول"):""}${s.status!="rejected"?b(s,"rejected","رفض"):""}${b(s,s.verified?"unver":"ver",s.verified?"إلغاء الاعتماد":"اعتماد")}${b(s,"del","حذف")}</div></div>`).join("")||'<div class="box empty">مفيش طلبات خدمات</div>')+`<h3>الإعلانات</h3>`}
+function adsView(){return svAdm()+adsList()}
+function adsList(){if(!ADS){api("ads?select=*&order=created_at.desc").then(x=>{ADS=x;draw()}).catch(fail);return '<p class="empty">جاري التحميل...</p>'}
   const nm={pending:"قيد المراجعة",approved:"نشط",rejected:"مرفوض",sold:"مباع"},b=(a,v,t)=>`<button class="${v=="approved"?"":"g"}" data-a="ad" data-id="${esc(a.id)}" data-v="${v}">${t}</button>`;
   const l=[...ADS].sort((x,y)=>(y.status=="pending")-(x.status=="pending"));
   return l.length?l.map(a=>`<div class="box">${a.images.map(u=>`<img src="${esc(u)}" alt="" style="height:80px;margin-inline-end:4px">`).join("")}${a.video?`<video controls preload="none" src="${esc(a.video)}" style="width:100%"></video>`:""}<b style="display:block">${esc(a.title)}</b><div class="mu">${nm[a.status]} · ${esc(a.price??"-")} ج.م · ${esc(a.phone)} · ${esc(a.area||"")}</div><p>${esc(a.description||"")}</p><div class="acts">${a.status!="approved"?b(a,"approved","قبول"):""}${a.status!="rejected"?b(a,"rejected","رفض"):""}${b(a,"del","حذف")}</div></div>`).join(""):'<div class="box empty">مفيش إعلانات</div>';
@@ -457,9 +461,10 @@ const upd=(id,patch,ok)=>api("shops?id=eq."+q(id),"PATCH",patch).then(()=>{S.for
 function handle(b){
   const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
   if(a=="ad"){if(v=="del"&&!confirm("تحذف الإعلان؟"))return;api("ads?id=eq."+id,v=="del"?"DELETE":"PATCH",v=="del"?undefined:{status:v}).then(()=>{ADS=null;draw()}).catch(fail)}
+  else if(a=="sv"){if(v=="del"&&!confirm("تحذف الملف؟"))return;api("services?id=eq."+id,v=="del"?"DELETE":"PATCH",v=="del"?undefined:v=="ver"?{verified:true}:v=="unver"?{verified:false}:{status:v}).then(()=>{SVS=null;draw()}).catch(fail)}
   else if(a=="soon")toast("قريباً إن شاء الله");
   else if(a=="lg")document.getElementById("out").click();
-  else if(a=="t"){if(v=="ads")ADS=null;TAB=v;DET=null;draw();window.scrollTo(0,0)}
+  else if(a=="t"){if(v=="ads"){ADS=null;SVS=null}TAB=v;DET=null;draw();window.scrollTo(0,0)}
   else if(a=="per"){PER=+v;draw()}
   else if(a=="fs"){FS=v;draw()}
   else if(a=="os"){OS=v;draw()}
