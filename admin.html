@@ -327,7 +327,7 @@ let ADS=null;
 function adsView(){if(!ADS){api("ads?select=*&order=created_at.desc").then(x=>{ADS=x;draw()}).catch(fail);return '<p class="empty">جاري التحميل...</p>'}
   const nm={pending:"قيد المراجعة",approved:"نشط",rejected:"مرفوض",sold:"مباع"},b=(a,v,t)=>`<button class="${v=="approved"?"":"g"}" data-a="ad" data-id="${esc(a.id)}" data-v="${v}">${t}</button>`;
   const l=[...ADS].sort((x,y)=>(y.status=="pending")-(x.status=="pending"));
-  return l.length?l.map(a=>`<div class="box">${a.images.map(u=>`<img src="${esc(u)}" alt="" style="height:80px;margin-inline-end:4px">`).join("")}<b style="display:block">${esc(a.title)}</b><div class="mu">${nm[a.status]} · ${esc(a.price??"-")} ج.م · ${esc(a.phone)} · ${esc(a.area||"")}</div><p>${esc(a.description||"")}</p><div class="acts">${a.status!="approved"?b(a,"approved","قبول"):""}${a.status!="rejected"?b(a,"rejected","رفض"):""}${b(a,"del","حذف")}</div></div>`).join(""):'<div class="box empty">مفيش إعلانات</div>';
+  return l.length?l.map(a=>`<div class="box">${a.images.map(u=>`<img src="${esc(u)}" alt="" style="height:80px;margin-inline-end:4px">`).join("")}${a.video?`<video controls preload="none" src="${esc(a.video)}" style="width:100%"></video>`:""}<b style="display:block">${esc(a.title)}</b><div class="mu">${nm[a.status]} · ${esc(a.price??"-")} ج.م · ${esc(a.phone)} · ${esc(a.area||"")}</div><p>${esc(a.description||"")}</p><div class="acts">${a.status!="approved"?b(a,"approved","قبول"):""}${a.status!="rejected"?b(a,"rejected","رفض"):""}${b(a,"del","حذف")}</div></div>`).join(""):'<div class="box empty">مفيش إعلانات</div>';
 }
 function moreView(c){
   const al=alerts(c).length,u=unr();
