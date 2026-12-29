@@ -396,9 +396,12 @@ function upVid(f,onp,retry){const x=(f.name.split(".").pop()||"mp4").toLowerCase
 function applyTheme(){const c=SH&&/^#[0-9a-f]{6}$/i.test(SH.theme_color||"")?SH.theme_color:"#1F6B47";document.documentElement.style.setProperty("--g",c)}
 
 /* ===== data ===== */
+/* العمولة وسبب الرفض من دالة آمنة؛ قبل تنفيذ SQL نقرؤها من الجدول */
+const SHOPC="id,name,category,whatsapp,address,description,status,created_at,logo_url,business_type,instagram,delivery_info,cover_url,tagline,working_hours,facebook,tiktok,theme_color,featured,video_url,gallery,delivery_zones,transfer_info,lat,lng,display_mode,kind,owner_id";
+function myShops(){const own="&owner_id=eq."+q(uid());return Promise.all([api("shops?select="+SHOPC+own),api("rpc/shop_private","POST",{}).catch(()=>api("shops?select=id,commission_pct,reject_reason"+own).then(r=>r.map(x=>({shop_id:x.id,commission_pct:x.commission_pct,reject_reason:x.reject_reason}))))]).then(([s,p])=>{const by={};(p||[]).forEach(x=>{by[x.shop_id]=x});return s.map(x=>Object.assign(x,{commission_pct:(by[x.id]||{}).commission_pct,reject_reason:(by[x.id]||{}).reject_reason}))})}
 function load(){
   app.innerHTML='<p class="empty">جاري التحميل...</p>';
-  return api("shops?select=*&owner_id=eq."+q(uid())).then(s=>{
+  return myShops().then(s=>{
     swBar(s);let ks=null;try{ks=localStorage.getItem("mt_kind")}catch(e){}SH=s.find(x=>(x.kind||"shop")===ks)||s[0]||null;PR=[];OR=[];CA=[];MS=[];BL=[];RV=[];EV=[];ZN=[];SZ={};TH=SH&&SH.theme_color||"";SG=SH&&SH.gallery?SH.gallery.map(u=>({u,f:null,b:""})):[];SVD=SH&&SH.video_url||"";SVF=null;
     DMU=SH?1:0;const mcp=SH?api("shop_categories?select=category_id&shop_id=eq."+q(SH.id)).then(r=>{MC=new Set((r||[]).map(x=>x.category_id))}).then(()=>api("shop_subcategories?select=subcategory_id&shop_id=eq."+q(SH.id))).then(r=>{MSUB=new Set((r||[]).map(x=>x.subcategory_id))}).catch(()=>{}):Promise.resolve();
     if(!SH||SH.status!="approved"){if(SH&&SH.status=="pending")nsInit();return mcp}
@@ -408,7 +411,7 @@ function load(){
       api("orders?select=*&shop_id=eq."+q(SH.id)+"&order=created_at.desc&limit=200").catch(()=>[]),
       api("cart_adds?select=*&shop_id=eq."+q(SH.id)+"&created_at=gte."+q(since)+"&order=created_at.desc&limit=1000").catch(()=>[]),
       api("messages?select=*&shop_id=eq."+q(SH.id)+"&order=created_at.desc&limit=500").catch(()=>[]),
-      api("reviews?select=*&shop_id=eq."+q(SH.id)+"&order=created_at.desc&limit=100").catch(()=>[]),
+      api("reviews?select=id,shop_id,name,rating,comment,status,created_at,verified&shop_id=eq."+q(SH.id)+"&order=created_at.desc&limit=100").catch(()=>[]),
       api("events?select=visitor,type,created_at&shop_id=eq."+q(SH.id)+"&created_at=gte."+q(new Date(Date.now()-7*864e5).toISOString())+"&limit=1000").catch(()=>[])
       ,api("message_blocks?select=visitor&shop_id=eq."+q(SH.id)).catch(()=>[])
       ,api("delivery_zones?select=id,name,fee&active=eq.true&order=sort.asc&limit=500").catch(()=>[])
@@ -676,7 +679,7 @@ function statusScreen(){
   return headCard()+`<main><div class="box"><h3>${st=="pending"?"⏳ طلبك تحت المراجعة":"❌ طلب النشاط اتر فض"}</h3><p class="mu">${st=="pending"?"هنراجع بيانات نشاطك ونكلمك على الواتساب. فعّل الإشعارات من الصندوق اللي تحت عشان توصلك رسالة على التليفون أول ما نقبل نشاطك. وتقدر تجهّز بيانات النشاط والصور لحد ما يتقبل.":"كلّمنا على الواتساب لو عايز تعرف السبب."}</p></div>${shopTab()}</main>`;
 }
 const unreadMsgs=()=>MS.filter(x=>x.sender=="customer"&&!x.read_by_shop).length;
-function threads(){const m={};MS.forEach(x=>{const t=m[x.visitor]||(m[x.visitor]={v:x.visitor,name:"",phone:"",msgs:[],unread:0});t.msgs.push(x);if(x.sender=="customer"){if(x.customer_name)t.name=x.customer_name;if(x.customer_phone)t.phone=x.customer_phone;if(!x.read_by_shop)t.unread++}});return Object.keys(m).map(k=>m[k]).sort((a,b)=>a.msgs[a.msgs.length-1].created_at<b.msgs[b.msgs.length-1].created_at?1:-1)}
+function threads(){const m=Object.create(null);MS.forEach(x=>{const t=m[x.visitor]||(m[x.visitor]={v:x.visitor,name:"",phone:"",msgs:[],unread:0});t.msgs.push(x);if(x.sender=="customer"){if(x.customer_name)t.name=x.customer_name;if(x.customer_phone)t.phone=x.customer_phone;if(!x.read_by_shop)t.unread++}});return Object.keys(m).map(k=>m[k]).sort((a,b)=>a.msgs[a.msgs.length-1].created_at<b.msgs[b.msgs.length-1].created_at?1:-1)}
 function msgInner(){
   if(!THR){const L=threads();return L.length?L.map(t=>{const l=t.msgs[t.msgs.length-1];return `<div class="box thr" data-a="ot" data-v="${esc(t.v)}"><div class="row" style="border:0;padding:0"><div class="av">👤</div><div class="gr"><b>${esc(t.name||"زائر #"+t.v.slice(-4))}${BL.includes(t.v)?" 🚫":""}</b><span class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${l.sender=="shop"?"أنت: ":""}${esc(l.body)}</span></div><div style="text-align:end"><span class="mu">${ago(l.created_at)}</span>${t.unread?`<br><span class="dot">${t.unread}</span>`:""}</div></div></div>`}).join(""):`<div class="empty"><span class="ic">💬</span><b>مفيش رسائل لسه</b><p>لما عميل يبعتلك رسالة من صفحة نشاطك هتظهر هنا، وتقدر ترد عليه من هنا.</p></div>`}
   const t=threads().find(x=>x.v==THR);if(!t){THR=null;return msgInner()}
@@ -718,7 +721,7 @@ function draw(){
 
 /* ===== actions ===== */
 const CNF="الحساب اتعمل بس Supabase لسه بيطلب تأكيد الإيميل. لازم تقفل خيار Confirm email من لوحة Supabase (Authentication ← Sign In / Providers ← Email) وبعدين سجّل دخول.";
-function afterSignup(d,s){NS1=null;STEP2=false;DR={};A={t:d.access_token,r:d.refresh_token};save();return api("shops","POST",s).then(r=>saveCats(r[0].id)).then(()=>{MSG="تم إنشاء حسابك وإرسال طلب نشاطك. هنراجعه ونتواصل معاك على الواتساب.";BAD=false;load()})}
+function afterSignup(d,s){NS1=null;STEP2=false;DR={};A={t:d.access_token,r:d.refresh_token};save();return api("shops?select=id","POST",s).then(r=>saveCats(r[0].id)).then(()=>{MSG="تم إنشاء حسابك وإرسال طلب نشاطك. هنراجعه ونتواصل معاك على الواتساب.";BAD=false;load()})}
 function signup(){const s=shopOk(),e=NS1?NS1.e:V("se"),p=NS1?NS1.p:document.getElementById("sp").value;if(!s)return;if(!e||p.length<6){say("اكتب الإيميل، والباسورد 6 حروف على الأقل.",true);return}
   say("جاري إنشاء الحساب...");
   authCall("signup",{email:e,password:p}).then(d=>{
@@ -784,8 +787,8 @@ function handle(b){
   else if(a=="bk1"){STEP2=false;draw()}
   else if(a=="nx"){const e=V("se"),p=(document.getElementById("sp")||{}).value||"";NS1={e:e,p:p};if(!/^\S+@\S+\.\S+$/.test(e)){say("اكتب إيميل صحيح.",true);return}if(p.length<6){say("كلمة المرور 6 حروف على الأقل.",true);return}setRem();MSG="";STEP2=true;draw();window.scrollTo(0,0)}
   else if(a=="fsm"||a=="fsp"){FS=Math.max(1.4,Math.min(3.8,Math.round((FS+(a=="fsp"?.15:-.15))*100)/100));document.documentElement.style.setProperty("--fs",FS);try{localStorage.setItem("fs",FS)}catch(e){}toast("حجم الخط: "+Math.round(FS/2.75*100)+"%")}
-  else if(a=="fb"){if(!FB_ON){toast("الدخول بفيسبوك هيتفعّل قريباً 🔜");return}location.href=U+"/auth/v1/authorize?provider=facebook&redirect_to="+encodeURIComponent(location.origin+location.pathname)}
-  else if(a=="gg"){location.href=U+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)}
+  else if(a=="fb"){if(!FB_ON){toast("الدخول بفيسبوك هيتفعّل قريباً 🔜");return}oauthGo("facebook")}
+  else if(a=="gg"){oauthGo("google")}
   else if(a=="cmore"){CALL=CALL?0:1;catRedraw()}
   else if(a=="cdone"){closeSheet()}
   else if(a=="bt"){document.querySelectorAll('[data-a="'+a+'"]').forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.textContent=(on?"✓ ":"")+x.dataset.t});document.getElementById(a=="bt"?"sb":"sdm").value=b.dataset.v}
@@ -799,7 +802,7 @@ function handle(b){
   else if(a=="mappick"){const ll=[Number(b.dataset.la),Number(b.dataset.ln)];if(isFinite(ll[0])&&isFinite(ll[1])&&MAP){MAP.setView(ll,17);mapPut(ll);const r=document.getElementById("mapres");if(r)r.innerHTML=""}}
   else if(a=="mapcopy"){const l="https://www.google.com/maps/search/?api=1&query="+SH.lat+","+SH.lng;if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast("تم نسخ رابط الموقع")).catch(()=>prompt("انسخ الرابط",l));else prompt("انسخ الرابط",l)}
   else if(a=="mapgps"){if(!navigator.geolocation||!MAP){toast("تحديد الموقع مش متاح.");return}navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];MAP.setView(ll,17);mapPut(ll)},()=>toast("مقدرناش نحدد موقعك. فعّل الموقع واسمح للمتصفح."),{enableHighAccuracy:true,timeout:15000})}
-  else if(a=="mapsave"){if(!PICK){toast("اضغط على الخريطة الأول عشان تحدد المكان.");return}const lat=Math.round(PICK[0]*1e6)/1e6,lng=Math.round(PICK[1]*1e6)/1e6;const ad=V("mapaddr"),body={lat,lng};if(ad)body.address=ad;api("shops?id=eq."+q(SH.id),"PATCH",body).then(()=>{SH.lat=lat;SH.lng=lng;if(ad)SH.address=ad;const ml=document.getElementById("maplink");if(ml)ml.innerHTML=mapLinkHtml();toast("اتحفظ موقع النشاط وعنوانه ✅")}).catch(e=>toast(/column|schema cache/i.test(e.message)?"لازم تشغّل كود SQL الجديد في Supabase الأول":"حصلت مشكلة ("+e.message+")"))}
+  else if(a=="mapsave"){if(!PICK){toast("اضغط على الخريطة الأول عشان تحدد المكان.");return}const lat=Math.round(PICK[0]*1e6)/1e6,lng=Math.round(PICK[1]*1e6)/1e6;const ad=V("mapaddr"),body={lat,lng};if(ad)body.address=ad;api("shops?select=id&id=eq."+q(SH.id),"PATCH",body).then(()=>{SH.lat=lat;SH.lng=lng;if(ad)SH.address=ad;const ml=document.getElementById("maplink");if(ml)ml.innerHTML=mapLinkHtml();toast("اتحفظ موقع النشاط وعنوانه ✅")}).catch(e=>toast(/column|schema cache/i.test(e.message)?"لازم تشغّل كود SQL الجديد في Supabase الأول":"حصلت مشكلة ("+e.message+")"))}
   else if(a=="rta"){setRt(b.dataset.id,"approved")}
   else if(a=="rtr"){const n=prompt("سبب الرفض (هيظهر عندك بس):")||"";setRt(b.dataset.id,"rejected",n)}
   else if(a=="rtd"){const r=RT.find(x=>x.id==b.dataset.id);if(!r||!confirm("تأكد إنك استلمت المنتج. هيتسجل الطلب كمرتجع والمبلغ بيتخصم من حسابك. (رجّع الكمية للمخزون بنفسك لو المنتج سليم)"))return;api("orders?id=eq."+q(r.order_id),"PATCH",{status:"returned"}).then(()=>setRt(r.id,"received")).catch(()=>toast("حصلت مشكلة"))}
@@ -832,9 +835,9 @@ function handle(b){
     if(!list.length&&!confirm("مفيش مناطق مختارة. هيتطبق سعر الموقع العام (30 ج.م) على كل المناطق. تكمل؟"))return;
     b.disabled=true;api("rpc/save_shop_zones","POST",{p_shop:SH.id,p_zones:list}).then(()=>{SZ={};list.forEach(x=>{SZ[x.z]=x.f});b.disabled=false;updZ();toast("تم حفظ مناطق التوصيل ✅")}).catch(e=>{b.disabled=false;if(e.message!="auth")toast("مقدرتش أحفظ ("+e.message+")")})}
   else if(a=="col"){TH=b.dataset.c;document.documentElement.style.setProperty("--g",TH);b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b))}
-  else if(a=="ns"){const s=shopOk();if(s)run(api("shops","POST",s).then(r=>saveCats(r[0].id)),"تم إرسال طلب نشاطك. هنراجعه ونتواصل معاك.")}
+  else if(a=="ns"){const s=shopOk();if(s)run(api("shops?select=id","POST",s).then(r=>saveCats(r[0].id)),"تم إرسال طلب نشاطك. هنراجعه ونتواصل معاك.")}
   else if(a=="sv"){const s=readS();if(!s)return;const lf=document.getElementById("sl").files[0],cf=document.getElementById("sc2").files[0],t0=b.textContent;if(!cf&&!SH.cover_url){ferr("ضيف صورة الغلاف الأول.");return}if(s.business_type!="store"&&!lf&&!SH.logo_url){ferr("النشاط الأونلاين لازم يضيف شعار.");return}b.disabled=true;b.textContent="جاري الحفظ...";
-    run(Promise.all([lf?upImg(lf,500).then(u=>{s.logo_url=u}):0,cf?upImg(cf,1400).then(u=>{s.cover_url=u}):0,Promise.all(SG.map(x=>x.f?upImg(x.f,1000):Promise.resolve(x.u))).then(us=>{s.gallery=us}),SVF?upVid(SVF,pc=>{b.textContent="جاري رفع الفيديو "+pc+"%"}).then(u=>{s.video_url=u}):Promise.resolve(s.video_url=SVD||null)]).then(()=>api("shops?id=eq."+q(SH.id),"PATCH",s)).then(()=>saveCats(SH.id)),"تم حفظ بيانات النشاط ✅",()=>{b.disabled=false;b.textContent=t0})}
+    run(Promise.all([lf?upImg(lf,500).then(u=>{s.logo_url=u}):0,cf?upImg(cf,1400).then(u=>{s.cover_url=u}):0,Promise.all(SG.map(x=>x.f?upImg(x.f,1000):Promise.resolve(x.u))).then(us=>{s.gallery=us}),SVF?upVid(SVF,pc=>{b.textContent="جاري رفع الفيديو "+pc+"%"}).then(u=>{s.video_url=u}):Promise.resolve(s.video_url=SVD||null)]).then(()=>api("shops?select=id&id=eq."+q(SH.id),"PATCH",s)).then(()=>saveCats(SH.id)),"تم حفظ بيانات النشاط ✅",()=>{b.disabled=false;b.textContent=t0})}
   else if(a=="srv"){SVD="";SVF=null;const e=document.getElementById("svb");if(e)e.innerHTML=vidHTML()}
   else if(a=="gri"){const x=SG.splice(+b.dataset.i,1)[0];if(x&&x.b)URL.revokeObjectURL(x.b);const e=document.getElementById("gal");if(e)e.innerHTML=galHTML()}
   else if(a=="ot"){THR=b.dataset.v;const t=threads().find(x=>x.v==THR);if(t&&t.unread){MS.forEach(m=>{if(m.visitor==THR&&m.sender=="customer")m.read_by_shop=true});api("messages?shop_id=eq."+q(SH.id)+"&visitor=eq."+q(THR)+"&sender=eq.customer&read_by_shop=eq.false","PATCH",{read_by_shop:true}).catch(()=>{});bn.innerHTML=navHTML()}refreshMsg();const th=document.getElementById("th");if(th)th.scrollTop=th.scrollHeight}
@@ -946,11 +949,19 @@ function productsTab(){const fe=PR.filter(p=>p.featured).length,out=PR.filter(p=
   <div class="fl">${[["all","الكل ("+PR.length+")"],["in","متوفر ("+(PR.length-out)+")"],["out","غير متوفر ("+out+")"],["feat","مميز ("+fe+")"]].map(f=>`<button class="${PF==f[0]?"":"g"} sm" data-a="pf" data-f="${f[0]}">${f[1]}</button>`).join("")}</div>
   <div id="plist">${pList()}</div><button class="fab" data-a="nw">＋ إضافة منتج</button>`}
 
-(function(){const h=location.hash||"";const ok=h.indexOf("#access_token=")===0,er=h.indexOf("#error")===0;if(ok){const p=new URLSearchParams(h.slice(1));if(p.get("access_token")){A={t:p.get("access_token"),r:p.get("refresh_token")};REM=true;try{localStorage.setItem("mt_rem","1")}catch(e){}save();MSG=""}}else if(er){MSG="تعذّر الدخول بجوجل. جرّب تاني.";BAD=true}if(ok||er){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();
+/* الدخول بجوجل بـ PKCE: أي توكن في الرابط يُتجاهل */
+const b64u=b=>btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function oauthGo(provider){const a=new Uint8Array(32);crypto.getRandomValues(a);const v=b64u(a);try{localStorage.setItem("pkce_m",JSON.stringify({v,t:Date.now()}))}catch(e){toast("المتصفح مانع التخزين");return}crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(h=>{location.href=U+"/auth/v1/authorize?provider="+provider+"&redirect_to="+encodeURIComponent(location.origin+location.pathname)+"&code_challenge="+b64u(h)+"&code_challenge_method=s256"})}
+let PKW=null;
+(function(){const h=location.hash||"",s=new URLSearchParams(location.search),code=s.get("code"),tok=h.indexOf("#access_token=")===0,er=h.indexOf("#error")===0||!!s.get("error");if(!code&&!tok&&!er)return;
+const fail=()=>{MSG="تعذّر الدخول بجوجل. جرّب تاني.";BAD=true};try{history.replaceState(null,"",location.pathname)}catch(e){}
+if(er){fail();return}if(!code)return;let pk=null;try{pk=JSON.parse(localStorage.getItem("pkce_m")||"null")}catch(e){}
+if(!pk||!pk.v||Date.now()-pk.t>6e5){fail();return}
+PKW=authCall("token?grant_type=pkce",{auth_code:code,code_verifier:pk.v}).then(d=>{if(!d.access_token)throw 0;localStorage.removeItem("pkce_m");A={t:d.access_token,r:d.refresh_token};REM=true;try{localStorage.setItem("mt_rem","1")}catch(e){}save();MSG="";BAD=false}).catch(fail)})();
 app.addEventListener("change",e=>{const t=e.target;if(t.id==="pcat"){pOnCat(t);return}const f=document.getElementById("pform");if(f&&PSPEC&&t.closest&&t.closest("#pform")&&(t.matches("[data-sq]")||t.id==="ppm"))SQUI.sync(f,PSPEC)});
 app.addEventListener("input",e=>{const t=e.target,f=document.getElementById("pform");if(f&&PSPEC&&t.matches&&t.matches("[data-sq]")&&f.contains(t))SQUI.sync(f,PSPEC)});
 app.addEventListener("input",e=>{if(e.target.id=="oq"){OQ=e.target.value;document.getElementById("olist").innerHTML=orderList()}});
-if(A)load();else draw();
+(PKW||Promise.resolve()).then(()=>{if(A)load();else draw()});
 </script>
 <script>
 /* تصميم الإعدادات والطلبات */
